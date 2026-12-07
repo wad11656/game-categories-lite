@@ -13,9 +13,9 @@
 Мемори Карта ™
 Вътрешна памет
 И двете
-Sort categories
-Allows sorting categories using CAT_XX or XXhomebrew.
-No
-Yes
+Сортиране на категориите
+Позволява сортиране на категориите чрез CAT_XX или XXhomebrew.
+Не
+Да
 Некатегоризирани
 По категория

@@ -13,9 +13,9 @@
 仅显示记忆棒
 仅显示内部存储
 全部显示
-Sort categories
-Allows sorting categories using CAT_XX or XXhomebrew.
-No
-Yes
+分类排序
+允许通过 CAT_XX 或 XXhomebrew 对分类进行排序。
+否
+是
 未分类
 按类别
