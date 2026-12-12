@@ -61,8 +61,8 @@ Language .txt files can be placed in any of the following locations (checked in 
   1. A "lang" folder next to category_lite.prx
   2. The same folder as category_lite.prx
   3. /seplugins (i.e., ms0:/seplugins, or ef0:/seplugins on the PSP Go)
-Activate the translation text by selecting the corresponding language in the XMB System Settings. 
 
+Activate the translation text by selecting the corresponding language in the XMB System Settings. 
 All 12 system languages are supported: "ja", "en", "fr", "es", "de", "it", "nl", "pt", "ru", "ko", "ch1", "ch2"
 
 ..................................................................................
