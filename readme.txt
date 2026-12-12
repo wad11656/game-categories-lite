@@ -57,7 +57,11 @@ from the "Homebrew Sorter Ultimate" app's GUI.)
 ------------------------------------------
 Additional Info:
 ------------------------------------------
-Language .txt files can be placed in any of the following locations (checked in this order):
+>> For best functionality:
+Make this the 1st plugin listed in vsh.txt/plugins.txt
+
+>> Plugin System Settings translations:
+Language ".txt" files can be placed in any of the following locations (checked in this order):
   1. A "lang" folder next to category_lite.prx
   2. The same folder as category_lite.prx
   3. /seplugins (i.e., ms0:/seplugins, or ef0:/seplugins on the PSP Go)
@@ -77,11 +81,9 @@ translates the English XMB, so keep the PSP set to English:
     https://www.gamebrew.org/wiki/Localizer_PSP
     On ARK-5, use this updated version of the plugin with the Polish file
     from the original: https://github.com/semihnoir/PSP-XMB-Localizer-ARK5
-  - Bulgarian: no ready-made translation exists, but Localizer comes with the
-    tools (Paxor) to make one.
+  - Bulgarian: no currently known ready-made translation exists, but Localizer 
+    comes with the tools ("Paxor") to make one.
 ..................................................................................
-
-Notes: make sure that this is the 1st plugin listed in vsh.txt
 
 ------------------------------------------
 Known issues:
@@ -94,11 +96,13 @@ Known issues:
 * ME & vanilla (non-ARK) Adrenaline don't merge the categories with the same name between /ISO and /PSP/GAME.
 
 >> Folder mode limitations/bugs:
-* Max categories: 8 (included uncategorized).
-* Folder name + homebrew folder name: 30 character, e.g.: My homebrews/AwesomeBigHomebrew
-  is valid but My homebrews/AwesomeBigHomebrews isn't (i am not counting the "/").
-  Note: the japanese and other non-ascii characters are 2 bytes wide, e.g.: カラフル counts
-  as 8 chars.
+* Max Categories: 8 (included uncategorized).
+* Folder name + homebrew folder name: 30 characters max 
+  e.g.:
+  - "My homebrews/AwesomeBigHomebrew" will work in Folder mode (30 chars excluding the "/").
+  - "My homebrews/AwesomeBigHomebrews" will not work in Folder mode (31 chars excluding the "/").
+  
+  Note: The Japanese and other non-ascii characters are 2 bytes wide. (e.g.: カラフル counts as 8 chars.)
 
 ------------------------------------------
 Changelog:
