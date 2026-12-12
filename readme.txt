@@ -57,18 +57,13 @@ from the "Homebrew Sorter Ultimate" app's GUI.)
 ------------------------------------------
 Additional Info:
 ------------------------------------------
-If you want a translation of the visible options then edit the file category_lite_xx.txt
-and save it replacing "xx" with the language code (e.g. "es" for Spanish).
-
-Note: you must use UTF-8 encoding for the translation files (without unicode BOM).
-
-Language .txt files can go in (checked in this order):
+Language .txt files can be placed in any of the following locations (checked in this order):
   1. A "lang" folder next to category_lite.prx
   2. The same folder as category_lite.prx
-  3. /seplugins (ms0:/seplugins, or ef0:/seplugins on the PSP Go)
-If no file is found, the built-in English text is used.
+  3. /seplugins (i.e., ms0:/seplugins, or ef0:/seplugins on the PSP Go)
+Activate the translation text by selecting the corresponding language in the XMB System Settings. 
 
-Languages supported: "ja", "en", "fr", "es", "de", "it", "nl", "pt", "ru", "ko", "ch1", "ch2"
+All 12 system languages are supported: "ja", "en", "fr", "es", "de", "it", "nl", "pt", "ru", "ko", "ch1", "ch2"
 
 ..................................................................................
 Extra translations: "bg" (Bulgarian), "pl" (Polish)
