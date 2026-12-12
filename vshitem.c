@@ -823,6 +823,11 @@ int sceVshCommonGuiDisplayContextPatched(void *arg, char *page, char *plane, int
     }
     if (context_gamecats || (context_mode > 0 && lang_width[lang_id])) {
         width = 1;
+        // Dutch "Alleen intern geheugen" (Show uncategorized, mode 3) is too
+        // long even for the wide menu; 2 selects the firmware's widest one
+        if (!context_gamecats && lang_id == 6 && context_mode == 3) {
+            width = 2;
+        }
         context_gamecats = 0;
     }
     return sceVshCommonGuiDisplayContext_func(arg, page, plane, width, mlist, temp1, temp2);

@@ -64,6 +64,20 @@ Note: you must use UTF-8 encoding for the translation files (without unicode BOM
 
 Languages supported: "ja", "en", "fr", "es", "de", "it", "nl", "pt", "ru", "ko", "ch1", "ch2"
 
+Extra translations: "bg" (Bulgarian), "pl" (Polish)
+The PSP has no Bulgarian or Polish system language, so these two files are never
+loaded on their own. To use one, rename it after the language your PSP is set to,
+e.g. category_lite_pl.txt -> category_lite_en.txt with the PSP set to English.
+
+To translate the rest of the XMB to match, use the Localizer plugin by Draan. It
+translates the English XMB, so keep the PSP set to English:
+  - Polish: Localizer includes a ready-made Polish translation.
+    https://www.gamebrew.org/wiki/Localizer_PSP
+    On ARK-5, use this updated version of the plugin with the Polish file
+    from the original: https://github.com/semihnoir/PSP-XMB-Localizer-ARK5
+  - Bulgarian: no ready-made translation exists, but Localizer comes with the
+    tools (Paxor) to make one.
+
 Notes: make sure that this is the 1st plugin listed in vsh.txt
 
 ------------------------------------------
@@ -86,6 +100,8 @@ Known issues:
 ------------------------------------------
 Changelog:
 ------------------------------------------
+v1.84
+[!]Support for all 12 official PSP system languages + Polish & Bulgarian
 v1.83:
 [!]Restore legacy CFW compatibility
 [!]Fix occasional crashes when selecting Game>System Storage on Epinephrine 8

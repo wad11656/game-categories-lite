@@ -28,9 +28,12 @@
 #include "utils.h"
 #include "psppaf.h"
 
+extern char g_plugin_dir[];
+
 static const char *lang[] = { "ja", "en", "fr", "es", "de", "it", "nl", "pt", "ru", "ko", "ch1", "ch2" };
 
-int lang_width[] = {1, 1, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1};
+//                  ja en fr es de it nl pt ru ko ch1 ch2
+int lang_width[] = {1, 1, 1, 0, 0, 0, 1, 0, 1, 1, 1, 1};
 
 LanguageContainer lang_container;
 
@@ -70,24 +73,20 @@ int LoadLanguageContainer(void *data, int size) {
     return 0;
 }
 
-void LoadLanguage(int id, int location) {
+static int LoadLanguageFile(const char *path) {
     int loaded = 0;
     union _d {
         char *temp;
         u32 *magic;
     } d;
+    SceUID fd = sceIoOpen(path, PSP_O_RDONLY, 0);
 
-    if (id >= 0 && id < (int)(sizeof(lang) / sizeof(char *))) {
-        char path[128];
-        sce_paf_private_snprintf(path, 128, "xx0:/seplugins/category_lite_%s.txt", lang[id]);
-        SET_DEVICENAME(path, location);
-        SceUID fd = sceIoOpen(path, PSP_O_RDONLY, 0);
+    if (fd >= 0) {
+        int size = sceIoLseek(fd, 0, PSP_SEEK_END);
+        sceIoLseek(fd, 0, PSP_SEEK_SET);
 
-        if (fd >= 0) {
-            int size = sceIoLseek(fd, 0, PSP_SEEK_END);
-            sceIoLseek(fd, 0, PSP_SEEK_SET);
-
-            d.temp = (char *)sce_paf_private_malloc(size);
+        d.temp = (char *)sce_paf_private_malloc(size);
+        if (d.temp) {
             sceIoRead(fd, d.temp, size);
 
             // skip unicode BOM (if present)
@@ -96,6 +95,36 @@ void LoadLanguage(int id, int location) {
             loaded = LoadLanguageContainer(d.temp + loaded, size - loaded);
 
             sce_paf_private_free(d.temp);
+        }
+        sceIoClose(fd);
+    }
+
+    return loaded;
+}
+
+void LoadLanguage(int id, int location) {
+    int loaded = 0;
+
+    if (id >= 0 && id < (int)(sizeof(lang) / sizeof(char *))) {
+        char path[128];
+
+        if (g_plugin_dir[0]) {
+            // 1st: a "lang" folder next to category_lite.prx
+            sce_paf_private_snprintf(path, 128, "%s/lang/category_lite_%s.txt", g_plugin_dir, lang[id]);
+            loaded = LoadLanguageFile(path);
+
+            // 2nd: directly next to category_lite.prx
+            if (!loaded) {
+                sce_paf_private_snprintf(path, 128, "%s/category_lite_%s.txt", g_plugin_dir, lang[id]);
+                loaded = LoadLanguageFile(path);
+            }
+        }
+
+        // 3rd: /seplugins on the boot device
+        if (!loaded) {
+            sce_paf_private_snprintf(path, 128, "xx0:/seplugins/category_lite_%s.txt", lang[id]);
+            SET_DEVICENAME(path, location);
+            loaded = LoadLanguageFile(path);
         }
     }
 

@@ -36,6 +36,9 @@ PSP_NO_CREATE_MAIN_THREAD();
 /* Global variables */
 int patch_index;
 int model;
+/* Folder the plugin was loaded from (e.g. "ms0:/seplugins/gclite"), taken
+   from the .prx path that the CFW passes in argp. Empty if unavailable. */
+char g_plugin_dir[128] = "";
 int game_plug = 0;
 int sysconf_plug = 0;
 
@@ -155,7 +158,30 @@ int OnModuleStart(SceModule2 *mod) {
 	return previous ? previous(mod) : 0;
 }
 
-int module_start(SceSize args UNUSED, void *argp UNUSED) {
+static void save_plugin_dir(SceSize args, const char *argp) {
+    // paf isn't loaded yet, so no library string helpers here
+    int i, slash = -1;
+
+    if (!argp || args == 0) {
+        return;
+    }
+    for (i = 0; i < (int)args && i < (int)sizeof(g_plugin_dir) && argp[i]; i++) {
+        if (argp[i] == '/') {
+            slash = i;
+        }
+    }
+    // need a terminated "dev0:/..." path that fits, with a folder part
+    if (i >= (int)sizeof(g_plugin_dir) || i >= (int)args || argp[i] != 0 ||
+        slash < 4 || argp[3] != ':') {
+        return;
+    }
+    for (i = 0; i < slash; i++) {
+        g_plugin_dir[i] = argp[i];
+    }
+    g_plugin_dir[slash] = 0;
+}
+
+int module_start(SceSize args, void *argp) {
 #if defined(DEBUG) && GCLITE_LOGGING
     const char *src = "xx0:/category_lite.log";
     static const char build_id[] =
@@ -164,6 +190,7 @@ int module_start(SceSize args UNUSED, void *argp UNUSED) {
 #endif
 
     model = kuKernelGetModel();
+    save_plugin_dir(args, (const char *)argp);
 #if defined(DEBUG) && GCLITE_LOGGING
     while((*dest++ = *src++)) {
         /* copy */
