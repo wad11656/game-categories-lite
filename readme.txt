@@ -62,7 +62,7 @@ Make this the 1st plugin listed in vsh.txt/plugins.txt
 
 >> Plugin System Settings translations:
 Language ".txt" files can be placed in any of the following locations (checked in this order):
-  1. A "lang" folder next to category_lite.prx
+  1. A "translations" folder next to category_lite.prx
   2. The same folder as category_lite.prx
   3. /seplugins (i.e., ms0:/seplugins, or ef0:/seplugins on the PSP Go)
 

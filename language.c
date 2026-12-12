@@ -109,8 +109,8 @@ void LoadLanguage(int id, int location) {
         char path[128];
 
         if (g_plugin_dir[0]) {
-            // 1st: a "lang" folder next to category_lite.prx
-            sce_paf_private_snprintf(path, 128, "%s/lang/category_lite_%s.txt", g_plugin_dir, lang[id]);
+            // 1st: a "translations" folder next to category_lite.prx
+            sce_paf_private_snprintf(path, 128, "%s/translations/category_lite_%s.txt", g_plugin_dir, lang[id]);
             loaded = LoadLanguageFile(path);
 
             // 2nd: directly next to category_lite.prx
