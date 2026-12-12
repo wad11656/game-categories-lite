@@ -58,7 +58,7 @@ from the "Homebrew Sorter Ultimate" app's GUI.)
 Additional Info:
 ------------------------------------------
 >> For best functionality:
-Make this the 1st plugin listed in vsh.txt/plugins.txt
+Make this the 1st plugin listed in vsh.txt (legacy CFWs) or plugins.txt (ARK CFW).
 
 >> Plugin System Settings translations:
 Language ".txt" files can be placed in any of the following locations (checked in this order):
