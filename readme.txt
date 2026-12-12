@@ -89,8 +89,8 @@ translates the English XMB, so keep the PSP set to English:
 Known issues:
 ------------------------------------------
 >> Unknown if fixable:
-* Change of category in the PSPGo requires a VSH reset.
-* Vanilla (non-ARK) Adrenaline may require enabling the "Category prefix" setting in System Settings.
+* Changing plugin System Settings on PSP Go normally requires a VSH reset.
+* Vanilla (non-ARK) Adrenaline may require temporarily enabling the "Category prefix" setting in System Settings.
 
 >> Unrelated to gclite:
 * ME & vanilla (non-ARK) Adrenaline don't merge the categories with the same name between /ISO and /PSP/GAME.
