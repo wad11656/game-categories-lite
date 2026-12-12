@@ -108,7 +108,7 @@ Known issues:
 Changelog:
 ------------------------------------------
 v1.84:
-[!]Support for all 12 official PSP system languages + Polish & Bulgarian
+[+]Support for all 12 official PSP system languages + Polish & Bulgarian
 v1.83:
 [!]Restore legacy CFW compatibility
 [!]Fix occasional crashes when selecting Game>System Storage on Epinephrine 8
