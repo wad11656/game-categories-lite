@@ -57,13 +57,20 @@ from the "Homebrew Sorter Ultimate" app's GUI.)
 ------------------------------------------
 Additional Info:
 ------------------------------------------
-If you want a translation of the visible options then edit the file category_lite_en.txt
-and save it using the language code that first you (e.g. "es" for spanish).
+If you want a translation of the visible options then edit the file category_lite_xx.txt
+and save it replacing "xx" with the language code (e.g. "es" for Spanish).
 
 Note: you must use UTF-8 encoding for the translation files (without unicode BOM).
 
+Language .txt files can go in (checked in this order):
+  1. A "lang" folder next to category_lite.prx
+  2. The same folder as category_lite.prx
+  3. /seplugins (ms0:/seplugins, or ef0:/seplugins on the PSP Go)
+If no file is found, the built-in English text is used.
+
 Languages supported: "ja", "en", "fr", "es", "de", "it", "nl", "pt", "ru", "ko", "ch1", "ch2"
 
+..................................................................................
 Extra translations: "bg" (Bulgarian), "pl" (Polish)
 The PSP has no Bulgarian or Polish system language, so these two files are never
 loaded on their own. To use one, rename it after the language your PSP is set to,
@@ -77,6 +84,7 @@ translates the English XMB, so keep the PSP set to English:
     from the original: https://github.com/semihnoir/PSP-XMB-Localizer-ARK5
   - Bulgarian: no ready-made translation exists, but Localizer comes with the
     tools (Paxor) to make one.
+..................................................................................
 
 Notes: make sure that this is the 1st plugin listed in vsh.txt
 
