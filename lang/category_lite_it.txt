@@ -11,11 +11,11 @@ Mostra elementi senza categoria
 Sceglie se visualizzare la cartella PSP/GAME o se mostrare soltanto le cartelle contenute in essa.
 No
 Solo Memory Stick™
-Solo Internal Storage
+Solo memoria interna
 Entrambe
-Sort categories
-Allows sorting categories using CAT_XX or XXhomebrew.
+Ordina le categorie
+Consente di ordinare le categorie usando CAT_XX o XXhomebrew.
 No
-Yes
+Sì
 Senza Categoria
 Per categoria

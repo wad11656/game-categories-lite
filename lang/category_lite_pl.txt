@@ -13,9 +13,9 @@ Nie pokazuj
 Karta pamieci
 Pamiec wewnetrzna
 Karta i pamiec
-Sort categories
-Allows sorting categories using CAT_XX or XXhomebrew.
-No
-Yes
+Sortuj kategorie
+Pozwala sortować kategorie przy użyciu CAT_XX lub XXhomebrew.
+Nie
+Tak
 Nieskategoryzowane
 Wedlug kategorii

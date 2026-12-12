@@ -13,9 +13,9 @@ CAT_を使用する
 メモリースティックのみ
 内部ストレージのみ
 両方
-Sort categories
-Allows sorting categories using CAT_XX or XXhomebrew.
-No
-Yes
+カテゴリを並べ替える
+CAT_XX または XXhomebrew を使ってカテゴリを並べ替えます。
+いいえ
+はい
 未分類
 カテゴリで

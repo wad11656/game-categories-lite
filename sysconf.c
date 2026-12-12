@@ -230,8 +230,12 @@ int vshGetRegistryValuePatched(u32 *option, char *name, void *arg2, int size, in
     if (name) {
         kprintf("sysconf:GetReg name=%s\n", name);
         if (strcmp(name, "/CONFIG/SYSTEM/XMB/language") == 0) {
-            lang_id = get_registry_value("/CONFIG/SYSTEM/XMB", "language");
-            LoadLanguage(lang_id, model == 4 ? INTERNAL_STORAGE : MEMORY_STICK);
+            int requested_lang = get_registry_value("/CONFIG/SYSTEM/XMB", "language");
+            if (requested_lang >= 0 && requested_lang < 12 &&
+                (requested_lang != lang_id || !lang_container.mode[0])) {
+                lang_id = requested_lang;
+                LoadLanguage(lang_id, model == 4 ? INTERNAL_STORAGE : MEMORY_STICK);
+            }
         }
         for(u32 i = 0; i < ITEMSOF(sysconf_str); i++) {
             if(sce_paf_private_strcmp(name, sysconf_str[i]) == 0) {
