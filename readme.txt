@@ -1,4 +1,4 @@
-Game Categories Lite v1.83
+Game Categories Lite v1.84
 
 The main differences in this version are:
 1. Epinephrine 8 System Storage support
