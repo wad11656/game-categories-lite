@@ -120,7 +120,14 @@ void LoadLanguage(int id, int location) {
             }
         }
 
-        // 3rd: /seplugins on the boot device
+        // 3rd: a "translations" folder in /seplugins on the boot device
+        if (!loaded) {
+            sce_paf_private_snprintf(path, 128, "xx0:/seplugins/translations/category_lite_%s.txt", lang[id]);
+            SET_DEVICENAME(path, location);
+            loaded = LoadLanguageFile(path);
+        }
+
+        // 4th: /seplugins on the boot device
         if (!loaded) {
             sce_paf_private_snprintf(path, 128, "xx0:/seplugins/category_lite_%s.txt", lang[id]);
             SET_DEVICENAME(path, location);

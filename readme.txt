@@ -64,7 +64,8 @@ Make this the 1st plugin listed in vsh.txt (legacy CFWs) or plugins.txt (ARK CFW
 Language ".txt" files can be placed in any of the following locations (checked in this order):
   1. A "translations" folder next to category_lite.prx
   2. The same folder as category_lite.prx
-  3. /seplugins (i.e., ms0:/seplugins, or ef0:/seplugins on the PSP Go)
+  3. A "translations" folder in /seplugins (i.e., ms0:/seplugins/translations, or ef0:/seplugins/translations on the PSP Go)
+  4. /seplugins (i.e., ms0:/seplugins, or ef0:/seplugins on the PSP Go)
 
 Activate the translation text by selecting the corresponding language in the XMB System Settings. 
 All 12 system languages are supported: "ja", "en", "fr", "es", "de", "it", "nl", "pt", "ru", "ko", "ch1", "ch2"
