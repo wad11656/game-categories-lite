@@ -1,4 +1,4 @@
-GameCategories Lite
+Kategoriemodus
 Legt den Anzeigemodus für die Inhalte des PSP™ [Spiel] Ordners fest.
 Mehrere MS™
 Auswahlmenü

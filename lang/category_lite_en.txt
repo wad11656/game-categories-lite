@@ -1,5 +1,5 @@
 Category mode
-Selects the the display mode for the Games/Homebrew.
+Selects the display mode for the Games/Homebrew.
 Multi MS
 Contextual menu
 Folders
