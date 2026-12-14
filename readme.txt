@@ -109,7 +109,7 @@ Known issues:
 Changelog:
 ------------------------------------------
 v1.85:
-[+]Enhanced compability with XMB Item Hider - xmbih.ini does not necessarily need to be in the SEPLUGINS folder's root.
+[+]Enhanced compatibility with XMB Item Hider: xmbih.ini does not necessarily need to be in the SEPLUGINS folder root.
 v1.84:
 [+]Enhanced support for all 12 official PSP system languages (in the plugin's System Settings menus)
 v1.83:
