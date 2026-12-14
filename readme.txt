@@ -1,4 +1,4 @@
-Game Categories Lite v1.84
+Game Categories Lite v1.85
 
 The main differences in this version are:
 1. Epinephrine 8 System Storage support
@@ -11,14 +11,14 @@ The main differences in this version are:
 Enhanced gclite_filter.txt Info:
 ------------------------------------------
 If you want to hide certain update/game/dlc on the XMB (no ISOs), create a file named gclite_filter.txt
-and add sectioned entries as outlined below. Put the file in your seplugins folder.
+and add sectioned entries as outlined below. Put the file in your SEPLUGINS folder.
 
 >> Sections supported:
 ===HIDDEN CATEGORIES=== (category names, optional "ms0," or "ef0," prefix.)
 ===HIDDEN APPS=== (filepaths, optional "ms0:/" or "ef0:/" prefix. ISOs not supported.)
 
 
->> Example /seplugins/gclite_filter.txt:
+>> Example /SEPLUGINS/gclite_filter.txt:
 ===HIDDEN CATEGORIES===
 Emulators
 ms0, PSP
@@ -43,7 +43,7 @@ folder name of an update/game/dlc folder per line. But unlike past versions of t
 names are case-INsensitive (so a line that says "ucus98744" will still hide folders named "UCUS98744").
 
 
->> Example legacy-format /seplugins/gclite_filter.txt:
+>> Example legacy-format /SEPLUGINS/gclite_filter.txt:
 UCUS98744
 ISO_TOOL
 UCES01264
@@ -64,8 +64,8 @@ Make this the 1st plugin listed in vsh.txt (legacy CFWs) or plugins.txt (ARK CFW
 Language ".txt" files can be placed in any of the following locations (checked in this order):
   1. A "translations" folder next to category_lite.prx
   2. The same folder as category_lite.prx
-  3. A "translations" folder in /seplugins (i.e., ms0:/seplugins/translations, or ef0:/seplugins/translations on the PSP Go)
-  4. /seplugins (i.e., ms0:/seplugins, or ef0:/seplugins on the PSP Go)
+  3. A "translations" folder in /SEPLUGINS (i.e., ms0:/SEPLUGINS/translations, or ef0:/SEPLUGINS/translations on the PSP Go)
+  4. /SEPLUGINS (i.e., ms0:/SEPLUGINS, or ef0:/SEPLUGINS on the PSP Go)
 
 Activate the translation text by selecting the corresponding language in the XMB System Settings. 
 All 12 system languages are supported: "ja", "en", "fr", "es", "de", "it", "nl", "pt", "ru", "ko", "ch1", "ch2"
@@ -108,6 +108,8 @@ Known issues:
 ------------------------------------------
 Changelog:
 ------------------------------------------
+v1.85:
+[+]Enhanced compability with XMB Item Hider - xmbih.ini does not necessarily need to be in the SEPLUGINS folder's root.
 v1.84:
 [+]Enhanced support for all 12 official PSP system languages (in the plugin's System Settings menus)
 v1.83:

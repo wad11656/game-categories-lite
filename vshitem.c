@@ -155,17 +155,16 @@ int (*sceVshCommonGuiDisplayContext_func)(void *arg, char *page, char *plane, in
 
 /* The Games column normally lives at topitem==5, but if XMB Item Hider has
    fully-hidden one or more categories LEFT of Games (Extras/Photo/Music/Video),
-   XMBIH shifts Game's topitem down by that count. To stay in sync we read
-   xmbih.ini directly (single source of truth) on the first get_item_location()
-   call -- by then both plugins have finished loading, so the file reflects the
-   current boot's config. Missing/unreadable ini means "no shift", preserving
-   the original behaviour when XMBIH isn't installed.
+   XMBIH shifts Game's topitem down by that count. To stay in sync we ask XMBIH
+   for Game's column (xmbih_published_game_column) on the first
+   get_item_location() call -- by then both plugins have finished loading.
+   Older XMBIH builds don't publish it; for those we read xmbih.ini instead.
+   Neither available means "no shift", preserving the original behaviour when
+   XMBIH isn't installed.
 
-   Extras (index 1) is counted when HIDE_ALL_EXTRAS=2 is active in XMBIH.
-   In wad11656's XMB Item Hider fork, that path already relocates the ARK CFW
-   items before hiding Extras, so the Game shift is real and must be matched
-   here. Fake-region Extras hiding is handled separately because it does not
-   live in xmbih.ini. */
+   Extras (index 1) never counts: XMBIH can't fully hide it (see
+   count_pregame_hides_in_ini). Fake-region Extras hiding is handled
+   separately because it does not live in xmbih.ini. */
 static int xmbih_game_topitem = 5;
 static int xmbih_shift_loaded = 0;
 static int fake_region_loaded = 0;
@@ -222,19 +221,29 @@ static int count_pregame_hides_in_ini(void) {
     SceUID fd;
     int n, shift = 0;
 
-    /* Try the model-preferred device first, then the other one. XMBIH's ini
-       lives wherever xmbih.prx was loaded from, which we cannot see -- we can
-       only guess from the model. A wrong guess used to fail SILENTLY (open<0 ->
-       "shift 0"), which looks identical to "XMBIH isn't hiding anything": GC
-       Lite simply stops shifting Game with nothing else wrong. A PSP Go running
-       plugins from ms0:, or any model that reports unexpectedly, hit exactly
-       that. Reading a second path costs one failed open on the normal route. */
-    path = (model == 4) ? "ef0:/SEPLUGINS/xmbih.ini"
-                        : "ms0:/SEPLUGINS/xmbih.ini";
-    fd = sceIoOpen(path, PSP_O_RDONLY, 0);
-    if (fd < 0) {
-        path = (model == 4) ? "ms0:/SEPLUGINS/xmbih.ini"
-                            : "ef0:/SEPLUGINS/xmbih.ini";
+    /* Only reached when XMBIH doesn't publish its Game column (a build older
+       than xmbih_game_column), so this has to guess where that build's ini is.
+       XMBIH reads the ini next to xmbih.prx, else /SEPLUGINS/xmbih.ini. We
+       can't see where xmbih.prx was loaded from, so try the standard install
+       folder (/SEPLUGINS/xmbih/) and then the root, model-preferred device
+       first. A wrong guess fails SILENTLY (open<0 -> "shift 0"), which looks
+       identical to "XMBIH isn't hiding anything": GC Lite simply stops
+       shifting Game with nothing else wrong. */
+    static const char *const paths_ms[] = {
+        "ms0:/SEPLUGINS/xmbih/xmbih.ini", "ms0:/SEPLUGINS/xmbih.ini",
+        "ef0:/SEPLUGINS/xmbih/xmbih.ini", "ef0:/SEPLUGINS/xmbih.ini"
+    };
+    static const char *const paths_ef[] = {
+        "ef0:/SEPLUGINS/xmbih/xmbih.ini", "ef0:/SEPLUGINS/xmbih.ini",
+        "ms0:/SEPLUGINS/xmbih/xmbih.ini", "ms0:/SEPLUGINS/xmbih.ini"
+    };
+    const char *const *paths = (model == 4) ? paths_ef : paths_ms;
+    int k;
+
+    fd = -1;
+    path = paths[0];
+    for (k = 0; k < 4 && fd < 0; k++) {
+        path = paths[k];
         fd = sceIoOpen(path, PSP_O_RDONLY, 0);
     }
     if (fd < 0) {
@@ -385,6 +394,82 @@ void gc_prime_xmbih_detection(void) {
 
 
 
+/* XMBIH (builds with exports.exp) exports `int xmbih_game_column` in library
+   "XmbItemHider": the column Game is displayed in this boot, computed by XMBIH
+   itself. Reading it means no ini to find, wherever xmbih.prx is installed,
+   and no second copy of XMBIH's rules to drift out of sync.
+
+   Found by walking XMBIH's export table ourselves: sctrlHENFindFunction would
+   do this, but it doesn't exist on Adrenaline <=7. Returns -1 when XMBIH isn't
+   loaded, is an older build without the export, or hasn't set it yet. */
+#define XMBIH_GAME_COLUMN_NID 0xAF183783
+
+typedef struct {
+    const char *libname;
+    unsigned char version[2];
+    unsigned short attribute;
+    unsigned char len;          /* entry size, in words */
+    unsigned char vstubcount;   /* variables */
+    unsigned short stubcount;   /* functions */
+    u32 *entrytable;            /* NIDs (functions, then variables), then addresses */
+} XmbihLibEntry;
+
+static int xmbih_user_ptr(u32 p) {
+    /* XMBIH is a user-mode module: anything else is not a pointer we can
+       follow from here. */
+    return p >= 0x08000000 && p < 0x0C000000;
+}
+
+static int xmbih_published_game_column(void) {
+    /* kuKernelFindModuleByName copies the kernel's own SceModule, larger than
+       our SceModule2 (see gc_adrenaline): give it slack. */
+    static char modbuf[1024];
+    SceModule2 *mod = (SceModule2 *)modbuf;
+    u32 p, end;
+
+    if (kuKernelFindModuleByName("XMBIH", mod) < 0) {
+        kprintf("xmbih export: module not found\n");
+        return -1;
+    }
+    p = (u32)mod->ent_top;
+    end = p + mod->ent_size;
+    if (!xmbih_user_ptr(p) || mod->ent_size > 0x400) {
+        kprintf("xmbih export: bad ent_top %08X size %08X\n", p, mod->ent_size);
+        return -1;
+    }
+    while (p + sizeof(XmbihLibEntry) <= end) {
+        XmbihLibEntry *lib = (XmbihLibEntry *)p;
+        int nfunc, nvar, i;
+
+        if (lib->len == 0)
+            break;
+        p += lib->len * 4;
+        if (!lib->libname || !xmbih_user_ptr((u32)lib->libname) ||
+            sce_paf_private_strcmp(lib->libname, "XmbItemHider") != 0)
+            continue;
+        if (!xmbih_user_ptr((u32)lib->entrytable))
+            break;
+        nfunc = lib->stubcount;
+        nvar = lib->vstubcount;
+        for (i = nfunc; i < nfunc + nvar; i++) {
+            u32 addr;
+            int col;
+
+            if (lib->entrytable[i] != XMBIH_GAME_COLUMN_NID)
+                continue;
+            addr = lib->entrytable[nfunc + nvar + i];
+            if (!xmbih_user_ptr(addr))
+                break;
+            col = *(volatile int *)addr;
+            kprintf("xmbih export: game column %i\n", col);
+            return (col >= 0 && col <= 5) ? col : -1;
+        }
+        break;
+    }
+    kprintf("xmbih export: not exported (older XMBIH)\n");
+    return -1;
+}
+
 static void load_xmbih_shift(void) {
     int shift;
 
@@ -400,8 +485,11 @@ static void load_xmbih_shift(void) {
         /* No fake-region term: XMBIH does not count Extras either (main.c
            top_category_requested_hidden case 1). Counting it on both sides was
            tried 2026-08-30 and disproven -- it did not fix the PRO crash and
-           only moved Game a column. These two must always agree. */
-        shift = count_pregame_hides_in_ini();
+           only moved Game a column. These two must always agree -- which is
+           why XMBIH's own published column wins over re-deriving it here. */
+        int col = xmbih_published_game_column();
+
+        shift = (col >= 0) ? 5 - col : count_pregame_hides_in_ini();
     }
     if (shift > 0 && shift <= 4)
         xmbih_game_topitem = 5 - shift;
