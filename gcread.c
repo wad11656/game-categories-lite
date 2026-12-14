@@ -35,6 +35,7 @@
 
 //extern variables
 extern Category *folder_list[2];
+extern u32 text_size_game;
 
 // global vars
 char category[52];
@@ -433,6 +434,50 @@ int sce_paf_private_snprintf_patched(char *a0, int a1, const char *a2, void *a3,
     return sce_paf_private_snprintf(a0, 291, a2, a3, t0);
 }
 
+/* The game_plugin directory scanner only accepts an entry as a game folder
+   when the entry name is shorter than 32 bytes (sltiu rt, rs, 0x20).
+   Folder mode flattens each category item to "<category>/<entry>"; ARK-4
+   exposes ISO files through virtual PBP folders named "@ISOGAME@%08X"
+   (17 bytes). A 13-byte category name such as "CAT_PSP Story" therefore
+   produces a 31-byte name and works; any 14-byte-or-longer category name
+   produces 32+ bytes, fails the OFW check, and its items show as Corrupted
+   Data.
+
+   Raise that check to 128 bytes. GCL builds the synthetic d_name with a
+   128-byte buffer, so it can never emit a name that the raised check would
+   still reject. The instruction sequence is matched rather than hardcoded so
+   a game_plugin that does not contain it is left untouched. */
+static int RaiseFolderNameLimit(u32 text_addr, u32 text_size) {
+    u32 addr;
+
+    for (addr = text_addr; addr + 12 <= text_addr + text_size; addr += 4) {
+        u32 i0 = _lw(addr);
+        u32 i1 = _lw(addr + 4);
+        u32 i2 = _lw(addr + 8);
+        u32 rt_check, rt_one, rs_movn, rt_movn;
+
+        /* sltiu rt, rs, 0x20; addiu rd, zero, 1; movn rd2, rd, rt */
+        if((i0 >> 26) != 0x0B || (i0 & 0xFFFF) != 0x20)
+            continue;
+        if((i1 >> 26) != 0x09 || (i1 & 0xFFFF) != 1 || ((i1 >> 21) & 0x1F) != 0)
+            continue;
+        if((i2 >> 26) != 0 || (i2 & 0x3F) != 0x0B)
+            continue;
+
+        rt_check = (i0 >> 16) & 0x1F;
+        rt_one = (i1 >> 16) & 0x1F;
+        rs_movn = (i2 >> 21) & 0x1F;
+        rt_movn = (i2 >> 16) & 0x1F;
+        if(rt_check != rt_movn || rt_one != rs_movn)
+            continue;
+
+        _sw((i0 & 0xFFFF0000) | 0x80, addr);
+        kprintf("folder name limit raised at %08X\n", addr);
+        return 1;
+    }
+    return 0;
+}
+
 
 void PatchGamePluginForGCread(u32 text_addr) {
     // hook some sceIo funcs
@@ -457,4 +502,10 @@ void PatchGamePluginForGCread(u32 text_addr) {
     // #2
     MAKE_CALL(text_addr+patches.snprintf_call_arg_2[patch_index][0], sce_paf_private_snprintf_patched);
     _sw(0x02002821, text_addr+patches.snprintf_call_arg_2[patch_index][1]); // li $a1, 291 -> move $a1, $s0
+
+    /* Only the 6.60/6.61 game_plugin layout has been verified for the
+       folder-name limit patch. Other firmware groups keep the original OFW
+       limit instead of risking a false positive in the pattern scan. */
+    if(config.mode == MODE_FOLDER && patch_index == FW_660)
+        RaiseFolderNameLimit(text_addr, text_size_game);
 }

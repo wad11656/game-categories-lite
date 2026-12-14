@@ -1,4 +1,4 @@
-Game Categories Lite v1.85
+Game Categories Lite v1.86
 
 The main differences in this version are:
 1. Epinephrine 8 System Storage support
@@ -6,6 +6,9 @@ The main differences in this version are:
 3. Stabilization of the Game Categories menus within System Settings
 4. Enhancements to the gclite_filter.txt file, including hiding entire categories on the XMB.
    - You can hide games and categories (and configure all other Categories Lite settings) via the GUI in "Homebrew Sorter Ultimate" (https://github.com/wad11656/Homebrew-Sorter-Ultimate)
+5. Folder mode: the OFW 30-character "category/entry" name limit is raised on
+   6.60/6.61, so categories with longer names (and ARK-4 ISO entries, which are
+   exposed as 17-byte "@ISOGAME@XXXXXXXX" virtual folders) work correctly.
 
 ------------------------------------------
 Enhanced gclite_filter.txt Info:
@@ -98,16 +101,25 @@ Known issues:
 
 >> Folder mode limitations/bugs:
 * Max Categories: 8 (included uncategorized).
-* Folder name + homebrew folder name: 30 characters max 
-  e.g.:
-  - "My homebrews/AwesomeBigHomebrew" will work in Folder mode (30 chars excluding the "/").
-  - "My homebrews/AwesomeBigHomebrews" will not work in Folder mode (31 chars excluding the "/").
+* The original game_plugin limits the combined "category/entry" name in Folder
+  mode to 30 characters (excluding the "/"). This build patches that limit on
+  6.60/6.61, allowing combined names up to 126 characters (the plugin's own
+  synthetic d_name buffer is 127 bytes plus the terminator). The 6.20/6.3x
+  game_plugin is left unchanged and keeps the original 30-character limit.
+  This also affects ISO categories: ARK-4 exposes each ISO as a virtual
+  "@ISOGAME@XXXXXXXX" directory (17 characters), so category folders longer
+  than 13 characters used to exceed the OFW limit and show Corrupted Data.
   
   Note: The Japanese and other non-ascii characters are 2 bytes wide. (e.g.: カラフル counts as 8 chars.)
 
 ------------------------------------------
 Changelog:
 ------------------------------------------
+v1.86:
+[+]Raise the game_plugin Folder mode combined "category/entry" name limit
+   from 30 characters to 126 characters on 6.60/6.61, fixing Corrupted Data
+   for categories whose name plus entry (including ARK's 17-byte virtual ISO
+   directory name) exceeded the OFW limit.
 v1.85:
 [+]Enhanced compatibility with XMB Item Hider: xmbih.ini does not necessarily need to be in the SEPLUGINS folder root.
 v1.84:
