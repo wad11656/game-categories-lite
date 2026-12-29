@@ -107,7 +107,7 @@ Changelog:
 v1.86:
 [+]Folder mode: Removed category+app folder name character limit (was 30) on 6.60/6.61.
 [+]Folder mode: Removed category limit (was 8) on 6.60/6.61.
-[+]Folder mode: Added support for 26x15px centered ICON0.png folder emblems on 6.60/6.61. (The ICON0.png is placed in the category folder root.)
+[+]Folder mode: Added support for 26x15px centered ICON0.png folder emblems on 6.60/6.61. (Placed in category folder root.)
 [+]Added "Folders (w/ EBOOT media)" mode on 6.60/6.61. (A Folders category mode where the EBOOT backgrounds/sounds play.)
 v1.85:
 [+]Enhanced compatibility with XMB Item Hider: xmbih.ini does not necessarily need to be in the SEPLUGINS folder root.
