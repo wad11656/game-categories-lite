@@ -19,3 +19,4 @@ No
 Sì
 Senza Categoria
 Per categoria
+Cartelle (con media EBOOT)

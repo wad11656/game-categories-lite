@@ -19,3 +19,4 @@ Não
 Sim
 Sem categoria
 Por categoria
+Pastas (com multimédia EBOOT)

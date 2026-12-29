@@ -19,3 +19,4 @@ No
 Yes
 Uncategorized
 By Category
+Folders (w/ EBOOT media)

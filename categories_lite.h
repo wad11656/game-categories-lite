@@ -171,7 +171,12 @@ enum GameCategoriesModes {
     MODE_MULTI_MS,
     MODE_CONTEXT_MENU,
     MODE_FOLDER,
+    MODE_FOLDER_MEDIA,  // folders, and the games in them show PIC1/SND0/ICON1
+    MODE_COUNT,
 };
+
+// Every mode that shows categories as folders inside the Memory Stick entry
+#define IS_FOLDER_MODE(m) ((m) >= MODE_FOLDER && (m) < MODE_COUNT)
 
 typedef union _dpath {
     u32 *device;
@@ -207,6 +212,10 @@ void PatchGamePluginForGCread(u32 text_addr);
 
 // Functions in: selection.c
 void PatchSelection(u32 text_addr);
+
+// Functions in: mode.c
+int FolderSlotsLeft(int reserve);
+void ResetCategoryExtras(void);
 
 // Functions in: vshitem.c -- category-index cache control
 void InvalidateCategoryCache(void);

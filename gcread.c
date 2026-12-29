@@ -78,7 +78,7 @@ int is_category_folder(SceIoDirent *dir) {
     kprintf("checking %s\n", dir->d_name);
     if(FIO_S_ISDIR(dir->d_stat.st_mode)) {
         if(!*category) {
-            if(config.mode == MODE_FOLDER) {
+            if(IS_FOLDER_MODE(config.mode)) {
                 kprintf("base: %s\n", opened_path);
                 if(!config.prefix && (*opened_path && !is_game_folder(opened_path, dir->d_name)) && !FindCategory(folder_list, dir->d_name, global_pos)) {
                     return 1;
@@ -113,7 +113,7 @@ int is_category_folder(SceIoDirent *dir) {
 
 SceUID sceIoDopenPatched(const char *path) {
     SceUID fd = sceIoDopen(path);
-    int is_folder_root = path && config.mode == MODE_FOLDER &&
+    int is_folder_root = path && IS_FOLDER_MODE(config.mode) &&
             sce_paf_private_strcmp(path + 4, GAME_FOLDER) == 0;
 
     if(path) {
@@ -215,7 +215,11 @@ int sceIoDreadPatchedFolder(SceUID fd, SceIoDirent *dir) {
                         kprintf("category match: %s\n", dir->d_name);
                         sceRtcGetTick((ScePspDateTime *) &dir->d_stat.sce_st_mtime, &mtime);
                         kprintf("Adding %s\n", dir->d_name);
-                        if(AddCategory(folder_list, dir->d_name, mtime, global_pos)) {
+                        /* game_plugin only has so many folders. A category past
+                           the limit is left out (keeping a slot for Uncategorized
+                           when that is shown) instead of crashing the XMB. */
+                        if(FolderSlotsLeft((config.uncategorized & (global_pos ? ONLY_IE : ONLY_MS)) ? 1 : 0) &&
+                                AddCategory(folder_list, dir->d_name, mtime, global_pos)) {
                             sce_paf_private_snprintf(user_buffer, 128, "%s/%s", opened_path, dir->d_name);
                             openfd = sceIoDopen(user_buffer);
                         }
@@ -363,7 +367,7 @@ char *ReturnBasePathPatched(char *base) {
        chained ExecuteAction hook runs, but game_plugin still supplies the
        correct physical root here. In Folder mode, select the matching folder
        list from this authoritative path before enumeration/categorization. */
-    if(config.mode == MODE_FOLDER && base &&
+    if(IS_FOLDER_MODE(config.mode) && base &&
             sce_paf_private_strcmp(base + 4, GAME_FOLDER) == 0 &&
             gc_adrenaline()) {
         if((base[0] == 'e' || base[0] == 'E') &&
@@ -413,9 +417,9 @@ char *ReturnBasePathPatched(char *base) {
 
 int sceIoDclosePatched(SceUID fd) {
     kprintf("closing dir, fd: %08X\n", fd);
-    if(config.mode == MODE_FOLDER && fd == game_dfd) {
+    if(IS_FOLDER_MODE(config.mode) && fd == game_dfd) {
         // add the uncategorized content in folder mode
-        if(uncategorized) {
+        if(uncategorized && FolderSlotsLeft(0)) {
             AddCategory(folder_list, lang_container.msg_uncategorized, 1, global_pos);
         }
         game_dfd = -1;
@@ -481,7 +485,7 @@ static int RaiseFolderNameLimit(u32 text_addr, u32 text_size) {
 
 void PatchGamePluginForGCread(u32 text_addr) {
     // hook some sceIo funcs
-    MAKE_STUB(text_addr + patches.io_dread_stub[patch_index], config.mode == MODE_FOLDER ? sceIoDreadPatchedFolder : sceIoDreadPatched);
+    MAKE_STUB(text_addr + patches.io_dread_stub[patch_index], IS_FOLDER_MODE(config.mode) ? sceIoDreadPatchedFolder : sceIoDreadPatched);
     MAKE_STUB(text_addr + patches.io_dopen_stub[patch_index], sceIoDopenPatched);
     MAKE_STUB(text_addr + patches.io_dclose_stub[patch_index], sceIoDclosePatched);
     MAKE_STUB(text_addr + patches.io_getstat_stub[patch_index], sceIoGetstatPatched);
@@ -506,6 +510,6 @@ void PatchGamePluginForGCread(u32 text_addr) {
     /* Only the 6.60/6.61 game_plugin layout has been verified for the
        folder-name limit patch. Other firmware groups keep the original OFW
        limit instead of risking a false positive in the pattern scan. */
-    if(config.mode == MODE_FOLDER && patch_index == FW_660)
+    if(IS_FOLDER_MODE(config.mode) && patch_index == FW_660)
         RaiseFolderNameLimit(text_addr, text_size_game);
 }

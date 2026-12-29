@@ -20,6 +20,8 @@
 #ifndef LANGUAGE_H_
 #define LANGUAGE_H_
 
+#include <stddef.h>
+
 typedef struct {
     char *msg_mode;
     char *msg_mode_sub;
@@ -40,7 +42,13 @@ typedef struct {
     char *msg_uncategorized;
     char *by_category;
 
+    /* The mode after mode[]. It comes last so that a translation written
+       before it existed still lines up; it gets this one in English. */
+    char *mode_more[1];
+
 } LanguageContainer;
+
+#define LANG_LINES_MIN (offsetof(LanguageContainer, mode_more) / sizeof(char *))
 
 extern LanguageContainer lang_container;
 

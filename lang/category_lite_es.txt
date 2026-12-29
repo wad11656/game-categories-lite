@@ -19,3 +19,4 @@ No
 Sí
 Sin categorizar
 Por categorias
+Carpetas (con medios EBOOT)

@@ -55,12 +55,18 @@ static const char *fallback_show_opts[] = {
 extern int sysconf_plug;
 extern int model;
 
+/* The modes on offer: the last needs the 6.60/6.61 game_plugin. */
+static int ModeCount(void) {
+    return patch_index == FW_660 ? MODE_COUNT : MODE_FOLDER_MEDIA;
+}
+
 static void ensureLangLoadedForMode(int mode) {
     int need = 0;
     switch (mode) {
     case 1:
         if (!lang_container.mode[0] || !lang_container.mode[1] || !lang_container.mode[2] ||
-            !lang_container.mode[0][0] || !lang_container.mode[1][0] || !lang_container.mode[2][0]) need = 1;
+            !lang_container.mode[0][0] || !lang_container.mode[1][0] || !lang_container.mode[2][0] ||
+            !lang_container.mode_more[0]) need = 1;
         break;
     case 2:
         if (!lang_container.prefix[0] || !lang_container.prefix[1] ||
@@ -250,7 +256,7 @@ int vshGetRegistryValuePatched(u32 *option, char *name, void *arg2, int size, in
                 }
                 switch(i) {
                 case 0:
-                    *value = config.mode;
+                    *value = config.mode < (u32)ModeCount() ? config.mode : MODE_FOLDER;
                     return 0;
                 case 1:
                     *value = config.prefix;
@@ -378,7 +384,13 @@ int GetPageNodeByIDPatched(void *resource, char *name, SceRcoEntry **child) {
                 HijackContext(*child, NULL, 0);
                 break;
             case 1:
-                HijackContext(*child, lang_container.mode, ITEMSOF(lang_container.mode));
+                {
+                    char *opts[MODE_COUNT];
+                    for (int i = 0; i < MODE_COUNT; ++i) {
+                        opts[i] = i < MODE_FOLDER_MEDIA ? lang_container.mode[i] : lang_container.mode_more[i - MODE_FOLDER_MEDIA];
+                    }
+                    HijackContext(*child, opts, ModeCount());
+                }
                 break;
             case 2:
                 HijackContext(*child, lang_container.prefix, ITEMSOF(lang_container.prefix));

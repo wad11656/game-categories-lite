@@ -19,3 +19,4 @@ Nee
 Ja
 Zonder categorie
 Per categorie
+Mappen (met EBOOT-media)

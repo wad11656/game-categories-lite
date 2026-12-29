@@ -66,7 +66,7 @@ int LoadLanguageContainer(void *data, int size) {
         p += res;
     } while (res > 0 && i < (int)(sizeof(lang_container) / sizeof(char **)));
 
-    if (i == (sizeof(lang_container) / sizeof(char **))) {
+    if (i >= (int)LANG_LINES_MIN) {
         return 1;
     }
 
@@ -105,6 +105,10 @@ static int LoadLanguageFile(const char *path) {
 void LoadLanguage(int id, int location) {
     int loaded = 0;
 
+    // not doing unicode BOM check here, all the source files must not
+    // contain the BOM without exceptions
+    LoadLanguageContainer(category_lite_lang, size_category_lite_lang);
+
     if (id >= 0 && id < (int)(sizeof(lang) / sizeof(char *))) {
         char path[128];
 
@@ -136,8 +140,7 @@ void LoadLanguage(int id, int location) {
     }
 
     if (!loaded) {
-        // not doing unicode BOM check here, all the source files must not
-        // contain the BOM without exceptions
+        // a file that stopped short may have left some of its lines behind
         LoadLanguageContainer(category_lite_lang, size_category_lite_lang);
     }
 }

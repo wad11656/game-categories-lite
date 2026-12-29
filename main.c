@@ -80,6 +80,7 @@ char currfw[5];
 
 //TODO: remove it from here
 u32 text_addr_game;
+u32 text_addr_paf;
 u32 text_size_game;
 
 /* Captured in OnModuleStart's vsh_module branch; used by vshitem.c's
@@ -109,7 +110,7 @@ int OnModuleStart(SceModule2 *mod) {
 	    text_size_game = mod->text_size;
 
 		PatchGamePluginForGCread(mod->text_addr);
-		if(config.mode == MODE_FOLDER) {
+		if(IS_FOLDER_MODE(config.mode)) {
 		    PatchSelection(mod->text_addr);
 		}
 		ClearCaches();
@@ -144,6 +145,7 @@ int OnModuleStart(SceModule2 *mod) {
 	} else if (sce_paf_private_strcmp(mod->modname, "scePaf_Module") == 0) {
 
 	    kprintf("loading %s, text_addr: %08X\n", mod->modname, mod->text_addr);
+        text_addr_paf = mod->text_addr;
         PatchPaf(mod->text_addr);
         PatchPafForSysconf(mod->text_addr);
         ClearCaches();

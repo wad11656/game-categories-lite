@@ -19,3 +19,4 @@ Nein
 Ja
 Unsortierte
 Nach Kategorie
+Ordner (mit EBOOT-Medien)

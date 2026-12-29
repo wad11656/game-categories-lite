@@ -34,7 +34,7 @@ static u32 sound_call_addr;
 static int defaulted;
 
 int ToggleCategoryMode(int mode);
-void HijackGameClass(int items);
+void HijackGameClass(void);
 
 /* Function pointers */
 int (*AddGameContext)(void *unk, SceGameContext **item);
@@ -304,8 +304,9 @@ void PatchSelection(u32 text_addr) {
 
     defaulted = 0;
     by_category_mode = 0;
+    ResetCategoryExtras();
     vsh_function = (void *)U_EXTRACT_CALL(text_addr+0x12E0);
     MAKE_CALL(text_addr+0x12E0, vsh_function_patched);
 
-    HijackGameClass(32);
+    HijackGameClass();
 }

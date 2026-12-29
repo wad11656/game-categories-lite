@@ -578,7 +578,7 @@ int AddVshItemPatched(void *arg, int topitem, SceVshItem *item) {
             context_items[location] = NULL;
         }
 
-        if(config.mode != MODE_FOLDER) {
+        if(!IS_FOLDER_MODE(config.mode)) {
             /* Reuse the category index across re-adds. Re-indexing walks
              * every folder under /PSP/GAME with several IO probes each,
              * which takes seconds on a large stick -- and the XMB re-adds
@@ -662,7 +662,7 @@ int ExecuteActionPatched(int action, int action_arg) {
             // simulate MS selection
             action = GAME_ACTION;
         }
-    } else if(config.mode == MODE_FOLDER && action == GAME_ACTION) {
+    } else if(IS_FOLDER_MODE(config.mode) && action == GAME_ACTION) {
         /* Folder mode leaves the firmware storage rows intact, so unlike the
            other two modes it has no synthetic action from which to update
            global_pos. On Adrenaline, Epinephrine translates BOTH rows to the
@@ -917,6 +917,11 @@ int sceVshCommonGuiDisplayContextPatched(void *arg, char *page, char *plane, int
             width = 2;
         }
         context_gamecats = 0;
+    }
+    // Category mode with "Folders (w/ EBOOT media)" (6.60/6.61): too long
+    // for the wide menu in every language
+    if (!gamecats && context_mode == 1 && patch_index == FW_660) {
+        width = 2;
     }
     return sceVshCommonGuiDisplayContext_func(arg, page, plane, width, mlist, temp1, temp2);
 }
